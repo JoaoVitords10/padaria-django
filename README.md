@@ -36,7 +36,7 @@ O sistema foi projetado para resolver os problemas reais enfrentados pela direto
 
 ```bash
 # 1) Clonar o repositório e entrar na pasta
-git clone https://github.com/SEU-USUARIO/padaria-django.git
+git clone https://github.com/JoaoVitords10/padaria-django.git
 cd padaria-django
 
 # 2) Criar e ativar o ambiente virtual
