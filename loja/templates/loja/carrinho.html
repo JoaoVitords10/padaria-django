@@ -1,0 +1,71 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Carrinho — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<h1>Seu carrinho</h1>
+{% if linhas %}
+<div class="frete-barra">
+  {% if frete_gratis %}
+    <p>🎉 <strong>Parabéns!</strong> Seu pedido já garantiu <strong>entrega grátis</strong> (acima de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}).</p>
+  {% else %}
+    <p>🚚 Faltam <strong>R$ {{ falta_frete_gratis|floatformat:2 }}</strong> para você ganhar <strong>entrega grátis</strong> (acima de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}).</p>
+  {% endif %}
+  <div class="barra-progresso" aria-hidden="true"><span style="width: {{ progresso_frete }}%"></span></div>
+</div>
+
+<div class="duas-colunas">
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Produto</th><th>Preço</th><th>Quantidade</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>
+      {% for linha in linhas %}
+      <tr>
+        <td>
+          <div class="tabela__produto">
+            {% if linha.produto.url_imagem %}
+              <img class="mini-foto" src="{{ linha.produto.url_imagem }}" alt="{{ linha.produto.nome }}">
+            {% else %}
+              <span class="mini-emoji" aria-hidden="true">{{ linha.produto.emoji }}</span>
+            {% endif %}
+            <div>
+              <a href="{% url 'produto_detalhe' linha.produto.pk %}"><strong>{{ linha.produto.nome }}</strong></a>
+              <small class="ajuda" style="display:block; margin:0">Estoque: {{ linha.produto.estoque }}</small>
+            </div>
+          </div>
+        </td>
+        <td>R$ {{ linha.produto.preco|floatformat:2 }}</td>
+        <td>
+          <form class="linha-form" method="post" action="{% url 'carrinho_atualizar' linha.produto.pk %}">{% csrf_token %}
+            <input type="number" name="quantidade" min="0" max="{{ linha.produto.estoque }}" value="{{ linha.quantidade }}" aria-label="Quantidade de {{ linha.produto.nome }}">
+            <button class="btn btn--pequeno btn--leve" type="submit">Atualizar</button>
+          </form>
+        </td>
+        <td><strong>R$ {{ linha.subtotal|floatformat:2 }}</strong></td>
+        <td>
+          <form method="post" action="{% url 'carrinho_remover' linha.produto.pk %}">{% csrf_token %}
+            <button class="btn btn--pequeno btn--perigo" type="submit">Remover</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <aside class="resumo">
+    <h2>Resumo</h2>
+    <p class="resumo__linha"><span>Subtotal</span><strong>R$ {{ subtotal|floatformat:2 }}</strong></p>
+    <p class="ajuda">
+      {% if frete_gratis %}
+        Retirada na loja sem fila (grátis) ou entrega grátis liberada!
+      {% else %}
+        Retirada na loja é gratuita. Entrega tem taxa fixa de R$ {{ TAXA_ENTREGA|floatformat:2 }}.
+      {% endif %}
+    </p>
+    <a class="btn btn--destaque btn--cheio" href="{% url 'checkout' %}">Agendar e finalizar</a>
+    <a class="btn btn--leve btn--cheio" href="{% url 'cardapio' %}">Continuar escolhendo</a>
+  </aside>
+</div>
+{% else %}
+  <p class="vazio">Seu carrinho está vazio. <a href="{% url 'cardapio' %}">Veja o cardápio</a> e escolha algo gostoso.</p>
+{% endif %}
+{% endblock %}

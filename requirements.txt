@@ -1,0 +1,6 @@
+Django>=5.2,<6.0
+Pillow>=10.0
+
+# Opcional — só se for usar outro SGBD no lugar do SQLite (veja README):
+# psycopg[binary]>=3.1     # PostgreSQL
+# mysqlclient>=2.2         # MySQL / MariaDB

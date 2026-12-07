@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Ilustração de pães artesanais saindo do forno">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#193e77"/>
+      <stop offset="100%" stop-color="#0f284e"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7ebd5"/>
+      <stop offset="100%" stop-color="#ead2ac"/>
+    </linearGradient>
+    <filter id="hsh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#09162b" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="640" height="420" rx="24" fill="url(#sky)"/>
+  <circle cx="515" cy="95" r="78" fill="#d48628" opacity="0.22"/>
+  <circle cx="115" cy="340" r="95" fill="#ffffff" opacity="0.06"/>
+  <rect x="44" y="255" width="552" height="118" rx="18" fill="url(#board)" filter="url(#hsh)"/>
+  <!-- Cesto de pães -->
+  <g filter="url(#hsh)">
+    <ellipse cx="220" cy="260" rx="126" ry="38" fill="#8f5422"/>
+    <ellipse cx="220" cy="250" rx="120" ry="30" fill="#b46f33"/>
+    <ellipse cx="170" cy="222" rx="64" ry="32" transform="rotate(-14 170 222)" fill="#e39d3d"/>
+    <path d="M138 214 Q158 200 176 218" stroke="#9e5912" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="268" cy="224" rx="66" ry="34" transform="rotate(10 268 224)" fill="#dc9230"/>
+    <path d="M238 216 Q260 202 280 220" stroke="#96510e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="220" cy="196" rx="70" ry="34" fill="#edb155"/>
+    <path d="M180 190 Q202 174 222 192 M218 192 Q240 176 260 194" stroke="#9e5912" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Croissant + Café -->
+  <g filter="url(#hsh)">
+    <path d="M388 268 C398 220 434 202 472 202 C510 202 546 220 556 268 C532 260 512 256 472 256 C432 256 412 260 388 268 Z" fill="#d98723"/>
+    <path d="M432 256 C438 214 454 200 472 200 C490 200 506 214 512 256 Z" fill="#f0b052"/>
+    <ellipse cx="478" cy="316" rx="56" ry="12" fill="#e3eaf5"/>
+    <path d="M436 264 H520 V294 C520 310 500 314 478 314 C456 314 436 310 436 294 Z" fill="#ffffff"/>
+    <path d="M520 272 C538 272 538 298 518 298" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="478" cy="264" rx="42" ry="9" fill="#4b2916"/>
+  </g>
+  <!-- Vapor quentinho -->
+  <path d="M196 144 Q206 124 194 104 M236 138 Q248 118 236 96 M468 232 Q478 214 466 198 M494 234 Q504 216 492 200" stroke="#ffd89c" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
+</svg>

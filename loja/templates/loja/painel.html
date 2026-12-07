@@ -1,0 +1,130 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Painel da equipe — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<div class="cabeca-secao">
+  <div>
+    <h1>Painel da Diretoria e Equipe · {{ hoje|date:"d/m/Y" }}</h1>
+    <p class="ajuda">
+      Controle da fila sem atrasos ·
+      {% if fornada.hoje %}Próxima fornada às <strong>{{ fornada.horario }}</strong>{% else %}Fornadas encerradas hoje{% endif %}
+      {% if mensagens_nao_lidas %} · <strong>{{ mensagens_nao_lidas }}</strong> mensagem(ns) não lida(s){% endif %}
+    </p>
+  </div>
+  <a class="btn btn--leve" href="/admin/">Abrir Django Admin</a>
+</div>
+
+<div class="indicadores">
+  <p class="indicador"><strong>{{ total_na_fila }}</strong><span>pedidos na fila</span></p>
+  <p class="indicador"><strong>{{ em_preparo }}</strong><span>em preparo</span></p>
+  <p class="indicador"><strong>{{ prontos }}</strong><span>prontos p/ entrega</span></p>
+  <p class="indicador"><strong>{{ entregues }}</strong><span>já entregues</span></p>
+  <p class="indicador"><strong>R$ {{ faturamento|floatformat:2 }}</strong><span>faturamento do dia</span></p>
+  <p class="indicador"><strong>R$ {{ ticket_medio|floatformat:2 }}</strong><span>ticket médio</span></p>
+</div>
+
+<div class="cabeca-secao">
+  <h2 class="secao" style="margin:0; border:0">Fila por horário de retirada</h2>
+  <nav class="chips" aria-label="Filtrar fila">
+    <a class="chip{% if not status_filtro %} chip--ativo{% endif %}" href="{% url 'painel' %}">Ativos na fila</a>
+    <a class="chip{% if status_filtro == 'RECEBIDO' %} chip--ativo{% endif %}" href="{% url 'painel' %}?status=RECEBIDO">Recebidos</a>
+    <a class="chip{% if status_filtro == 'PREPARO' %} chip--ativo{% endif %}" href="{% url 'painel' %}?status=PREPARO">Em preparo</a>
+    <a class="chip{% if status_filtro == 'PRONTO' %} chip--ativo{% endif %}" href="{% url 'painel' %}?status=PRONTO">Prontos</a>
+    <a class="chip{% if status_filtro == 'ENTREGUE' %} chip--ativo{% endif %}" href="{% url 'painel' %}?status=ENTREGUE">Entregues</a>
+  </nav>
+</div>
+
+<div class="tabela-wrap">
+<table class="tabela">
+  <thead><tr><th>Horário</th><th>Código</th><th>Cliente</th><th>Itens</th><th>Recebimento / Pagto</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>
+    {% for pedido in fila %}
+    <tr>
+      <td class="nowrap"><strong>{{ pedido.retirada_em|date:"H:i" }}</strong></td>
+      <td class="nowrap"><a href="{% url 'pedido_detalhe' pedido.pk %}"><strong>{{ pedido.codigo_retirada|default:pedido.pk }}</strong></a></td>
+      <td class="nowrap">
+        {{ pedido.cliente.first_name|default:pedido.cliente.username }}
+        <small class="ajuda" style="display:block; margin:0">{{ pedido.telefone }}</small>
+      </td>
+      <td>{% for item in pedido.itens.all %}{{ item.quantidade }}× {{ item.produto.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>
+        {{ pedido.get_tipo_display }}
+        <small class="ajuda" style="display:block; margin:0">{{ pedido.get_pagamento_display }}</small>
+      </td>
+      <td><span class="selo selo--{{ pedido.status|lower }}">{{ pedido.get_status_display }}</span></td>
+      <td>
+        <div class="acoes-linha">
+          {% if pedido.status == "RECEBIDO" %}
+            <button class="btn btn--pequeno" data-novo="PREPARO" data-api="{% url 'api_pedido_status' pedido.pk %}">Iniciar preparo</button>
+          {% elif pedido.status == "PREPARO" %}
+            <button class="btn btn--pequeno" data-novo="PRONTO" data-api="{% url 'api_pedido_status' pedido.pk %}">Marcar pronto</button>
+          {% elif pedido.status == "PRONTO" %}
+            <button class="btn btn--pequeno btn--destaque" data-novo="ENTREGUE" data-api="{% url 'api_pedido_status' pedido.pk %}">Entregar</button>
+          {% endif %}
+          {% if pedido.status != "ENTREGUE" and pedido.status != "CANCELADO" %}
+            <button class="btn btn--pequeno btn--perigo" data-novo="CANCELADO" data-api="{% url 'api_pedido_status' pedido.pk %}" title="Cancelar pedido">Cancelar</button>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="vazio">Nenhum pedido encontrado neste filtro para hoje.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="duas-colunas duas-colunas--iguais" style="margin-top: 1.5rem;">
+  <section class="resumo">
+    <h2>Mais vendidos hoje</h2>
+    <ol class="lista-simples">{% for nome, qtd in ranking %}<li><span>{{ nome }}</span><strong>{{ qtd }} un.</strong></li>{% empty %}<li>Sem vendas ainda.</li>{% endfor %}</ol>
+    {% if categorias_vendidas %}<p class="ajuda">Categorias com venda: {{ categorias_vendidas|join:", " }}.</p>{% endif %}
+  </section>
+  <section class="resumo">
+    <h2>Demanda por horário</h2>
+    <ul class="barras-horario">
+      {% for item in por_horario_detalhado %}
+        <li>
+          <span class="barras-horario__hora">{{ item.hora }}</span>
+          <span class="barras-horario__trilha"><span style="width: {{ item.percentual }}%"></span></span>
+          <strong>{{ item.qtd }}</strong>
+        </li>
+      {% empty %}
+        <li class="ajuda">Sem pedidos agendados hoje.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="resumo" style="margin-top: 1.5rem;">
+  <div class="cabeca-secao" style="margin-bottom: .75rem;">
+    <h2 style="margin:0;">Controle rápido de estoque e fornada</h2>
+    <span class="ajuda" style="margin:0;">Produtos com menor estoque aparecem primeiro</span>
+  </div>
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Disponível</th><th>Repor / Pausar</th></tr></thead>
+    <tbody>
+      {% for prod in produtos_controle %}
+      <tr>
+        <td><strong>{{ prod.nome }}</strong></td>
+        <td>{{ prod.categoria.nome }}</td>
+        <td><strong id="estoque-{{ prod.pk }}">{{ prod.estoque }}</strong> un.</td>
+        <td>
+          <span id="status-prod-{{ prod.pk }}" class="selo {% if prod.disponivel and prod.estoque > 0 %}selo--pronto{% else %}selo--cancelado{% endif %}">
+            {% if prod.disponivel and prod.estoque > 0 %}Ativo{% else %}Pausado / Zero{% endif %}
+          </span>
+        </td>
+        <td>
+          <div class="acoes-linha">
+            <button class="btn btn--pequeno btn--leve" data-estoque-acao="repor" data-produto-id="{{ prod.pk }}" data-api="{% url 'api_produto_estoque' prod.pk %}">+10 un.</button>
+            <button class="btn btn--pequeno btn--leve" data-estoque-acao="alternar" data-produto-id="{{ prod.pk }}" data-api="{% url 'api_produto_estoque' prod.pk %}">Pausar / Ativar</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

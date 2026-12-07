@@ -1,0 +1,47 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Cardápio — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<div class="cabeca-secao">
+  <div>
+    <h1>Cardápio</h1>
+    <p class="ajuda">
+      {% if fornada.hoje %}
+        Próxima fornada de pão quentinho às <strong>{{ fornada.horario }}</strong> ·
+      {% endif %}
+      Entrega grátis em pedidos a partir de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}.
+    </p>
+  </div>
+</div>
+
+<form class="filtros" id="form-busca" method="get" action="{% url 'cardapio' %}" data-api="{% url 'api_produtos' %}">
+  <label class="sr-only" for="busca">Buscar no cardápio</label>
+  <input id="busca" type="search" name="q" value="{{ q }}" placeholder="Buscar pão francês, bolo, coxinha, café…" autocomplete="off">
+  <button class="btn" type="submit">Buscar</button>
+</form>
+
+<nav class="chips" aria-label="Categorias">
+  <a class="chip{% if not categoria_ativa %} chip--ativo{% endif %}" href="{% url 'cardapio' %}">Tudo</a>
+  {% for c in categorias %}
+    <a class="chip{% if categoria_ativa == c.slug %} chip--ativo{% endif %}" href="{% url 'cardapio' %}?categoria={{ c.slug }}">{{ c.nome }}</a>
+  {% endfor %}
+</nav>
+
+<p class="contagem" id="contagem" aria-live="polite">{{ total }} produto{{ total|pluralize }} no cardápio</p>
+
+<div id="resultado">
+  {% for grupo in grupos %}
+    <section class="grupo">
+      <div class="grupo__topo">
+        <h2 class="secao">{{ grupo.categoria.nome }}</h2>
+        {% if grupo.categoria.descricao %}<p class="ajuda">{{ grupo.categoria.descricao }}</p>{% endif %}
+      </div>
+      <div class="grade">
+        {% for produto in grupo.produtos %}{% include "loja/_card_produto.html" %}{% endfor %}
+      </div>
+    </section>
+  {% empty %}
+    <p class="vazio">Nenhum produto encontrado. Tente outra busca.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "loja/base.html" %}
+{% load static %}
+
+{% block hero %}
+<section class="hero">
+  <div class="container hero__grade">
+    <div class="hero__principal">
+      <span class="hero__etiqueta">
+        {% if fornada.hoje %}
+          🔥 Próxima fornada quentinha às <strong>{{ fornada.horario }}</strong>
+          {% if fornada.minutos_restantes <= 90 %}(em {{ fornada.minutos_restantes }} min){% endif %}
+        {% else %}
+          🔥 Primeira fornada de amanhã às <strong>{{ fornada.horario }}</strong>
+        {% endif %}
+      </span>
+      <h1>Peça agora, retire sem fila ou receba em casa.</h1>
+      <p class="hero__texto">
+        Escolha pães fresquinhos, salgados e bolos artesanais pelo site, garanta seu horário de retirada
+        com vagas controladas e passe apenas para retirar com seu código expresso.
+      </p>
+      <div class="hero__acoes">
+        <a class="btn btn--destaque" href="{% url 'cardapio' %}">Explorar cardápio</a>
+        {% if user.is_authenticated %}
+          <a class="btn btn--contorno" href="{% url 'meus_pedidos' %}">Acompanhar pedidos</a>
+        {% else %}
+          <a class="btn btn--contorno" href="{% url 'cadastro' %}">Criar minha conta</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero__lateral">
+      <div class="hero__ilustracao">
+        <img src="{% static 'loja/img/hero-padaria.svg' %}" alt="Cesta de pães artesanais, croissants e café fresco">
+      </div>
+      <aside class="agenda" aria-label="Horários disponíveis para retirada">
+        <div class="agenda__topo">
+          <h2>{% if horarios_eh_amanha %}Retirada amanhã{% else %}Retirada hoje{% endif %}</h2>
+          <span class="agenda__selo">Sem fila</span>
+        </div>
+        <p>Vagas abertas por horário (até 8 pedidos por faixa):</p>
+        <ul class="agenda__horarios">
+          {% for h in horarios %}
+            <li>
+              <strong>{{ h.hora }}</strong>
+              <small>{{ h.vagas }} vagas</small>
+            </li>
+          {% empty %}
+            <li class="agenda__vazio">Agende para amanhã no checkout</li>
+          {% endfor %}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block conteudo %}
+{% if categorias %}
+<section class="faixa-categorias" aria-label="Categorias do cardápio">
+  {% for c in categorias %}
+    <a class="cat-pilula" href="{% url 'cardapio' %}?categoria={{ c.slug }}">
+      <strong>{{ c.nome }}</strong>
+      {% if c.descricao %}<span>{{ c.descricao }}</span>{% endif %}
+    </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <div class="secao-cabecalho">
+    <h2 class="secao">Os mais pedidos do balcão</h2>
+    <a class="secao__todos" href="{% url 'cardapio' %}">Ver todos →</a>
+  </div>
+  <div class="grade">
+    {% for produto in destaques %}{% include "loja/_card_produto.html" %}{% empty %}
+      <p class="vazio">O cardápio ainda está vazio. Execute <code>python manage.py popular_dados</code> ou cadastre pelo Admin.</p>
+    {% endfor %}
+  </div>
+  <p class="secao__link"><a class="btn" href="{% url 'cardapio' %}">Ver o cardápio completo</a></p>
+</section>
+
+<section>
+  <h2 class="secao">Como funciona o atendimento sem fila</h2>
+  <ol class="passos">
+    <li>
+      <strong>Escolha com calma</strong>
+      <span>Navegue pelas categorias com estoque atualizado em tempo real e monte seu carrinho.</span>
+    </li>
+    <li>
+      <strong>Agende retirada ou delivery</strong>
+      <span>Escolha o horário com vaga disponível ou peça entrega em domicílio (grátis acima de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}).</span>
+    </li>
+    <li>
+      <strong>Retire pelo código expresso</strong>
+      <span>Acompanhe o preparo ao vivo e retire no balcão expresso apresentando seu código <code>DT-XXXX</code>.</span>
+    </li>
+  </ol>
+</section>
+
+<section class="fornadas-box">
+  <div>
+    <h2>Fornadas de Pão Francês Quentinho</h2>
+    <p>Para garantir qualidade máxima e evitar desperdícios, nossas fornadas saem em horários programados todos os dias:</p>
+  </div>
+  <ul class="fornadas-lista">
+    {% for hora in horarios_fornada %}<li>🔥 {{ hora }}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Pedido {{ pedido.codigo_retirada|default:pedido.pk }} — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<div class="cabeca-pedido">
+  <div>
+    <p class="migalhas" style="margin:0"><a href="{% url 'meus_pedidos' %}">Meus pedidos</a> / {{ pedido.codigo_retirada }}</p>
+    <h1>Pedido {{ pedido.codigo_retirada|default:pedido.pk }}</h1>
+  </div>
+  <span id="selo-status" class="selo selo--{{ pedido.status|lower }}">{{ pedido.get_status_display }}</span>
+</div>
+
+{% if pedido.tipo == "RETIRADA" and pedido.status != "CANCELADO" %}
+<div class="codigo-expresso">
+  <div>
+    <small>Código de Retirada Expressa (Balcão Sem Fila)</small>
+    <strong>{{ pedido.codigo_retirada }}</strong>
+  </div>
+  <p>Horário reservado: <strong>{{ pedido.retirada_em|date:"d/m/Y" }} às {{ pedido.retirada_em|date:"H:i" }}</strong></p>
+</div>
+{% endif %}
+
+{% if passos %}
+<ol class="acompanhamento" id="acompanhamento" data-api="{% url 'api_pedido' pedido.pk %}">
+  {% for passo in passos %}<li class="passo {% if passo.estado == 'feito' %}passo--feito{% elif passo.estado == 'atual' %}passo--atual{% endif %}" data-passo="{{ passo.codigo }}">{{ passo.nome }}</li>{% endfor %}
+</ol>
+<p class="ajuda">A situação do pedido se atualiza sozinha a cada 15 segundos.</p>
+{% endif %}
+
+<div class="duas-colunas">
+  <section>
+    <h2 class="secao">Itens do pedido</h2>
+    <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Subtotal</th></tr></thead>
+      <tbody>
+        {% for item in pedido.itens.all %}
+        <tr><td>{{ item.produto.nome }}</td><td>{{ item.quantidade }}</td><td>R$ {{ item.preco_unitario|floatformat:2 }}</td><td>R$ {{ item.subtotal|floatformat:2 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  <aside class="resumo">
+    <h2>Detalhes</h2>
+    <p class="resumo__linha"><span>Recebimento</span><span>{{ pedido.get_tipo_display }}</span></p>
+    <p class="resumo__linha"><span>Dia</span><span>{{ pedido.retirada_em|date:"d/m/Y" }}</span></p>
+    <p class="resumo__linha"><span>Horário</span><span>{{ pedido.retirada_em|date:"H:i" }}</span></p>
+    <p class="resumo__linha"><span>Pagamento</span><span>{{ pedido.get_pagamento_display }}</span></p>
+    {% if pedido.troco_para %}<p class="resumo__linha"><span>Troco para</span><span>R$ {{ pedido.troco_para|floatformat:2 }}</span></p>{% endif %}
+    {% if pedido.endereco %}<p class="resumo__linha"><span>Endereço</span><span>{{ pedido.endereco }}</span></p>{% endif %}
+    <p class="resumo__linha"><span>Subtotal</span><span>R$ {{ pedido.subtotal|floatformat:2 }}</span></p>
+    {% if pedido.taxa_entrega %}<p class="resumo__linha"><span>Taxa de entrega</span><span>R$ {{ pedido.taxa_entrega|floatformat:2 }}</span></p>{% endif %}
+    <p class="resumo__linha resumo__total"><span>Total</span><strong>R$ {{ pedido.total|floatformat:2 }}</strong></p>
+    {% if pedido.observacoes %}<p class="ajuda">Observações: {{ pedido.observacoes }}</p>{% endif %}
+
+    {% if pedido.pode_cancelar %}
+      <form method="post" action="{% url 'pedido_cancelar' pedido.pk %}" onsubmit="return confirm('Deseja cancelar este pedido?');">{% csrf_token %}
+        <button class="btn btn--perigo btn--cheio" type="submit">Cancelar pedido</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+<p><a class="btn btn--leve" href="{% url 'meus_pedidos' %}">Voltar para meus pedidos</a></p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Meus pedidos — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<div class="cabeca-secao">
+  <div>
+    <h1>Meus pedidos</h1>
+    <p class="ajuda">Acompanhe o preparo em tempo real e apresente o código expresso na retirada.</p>
+  </div>
+  <a class="btn btn--destaque" href="{% url 'cardapio' %}">Novo pedido</a>
+</div>
+
+{% for pedido in pedidos %}
+  <article class="pedido-card">
+    <div>
+      <div class="pedido-card__titulo">
+        <h2>Pedido {{ pedido.codigo_retirada|default:pedido.pk }}</h2>
+        <span class="selo selo--{{ pedido.status|lower }}">{{ pedido.get_status_display }}</span>
+      </div>
+      <p>{{ pedido.get_tipo_display }} · {{ pedido.retirada_em|date:"d/m/Y" }} às <strong>{{ pedido.retirada_em|date:"H:i" }}</strong> · {{ pedido.get_pagamento_display }}</p>
+      <p class="ajuda">{% for item in pedido.itens.all %}{{ item.quantidade }}× {{ item.produto.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+    <div class="pedido-card__lado">
+      <strong>R$ {{ pedido.total|floatformat:2 }}</strong>
+      <a class="btn btn--pequeno" href="{% url 'pedido_detalhe' pedido.pk %}">Acompanhar</a>
+    </div>
+  </article>
+{% empty %}
+  <p class="vazio">Você ainda não fez nenhum pedido. <a href="{% url 'cardapio' %}">Escolha algo no cardápio</a>.</p>
+{% endfor %}
+{% endblock %}

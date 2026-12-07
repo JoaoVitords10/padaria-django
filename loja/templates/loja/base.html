@@ -1,0 +1,84 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block titulo %}{{ NOME_LOJA }} — pães quentinhos, sem fila{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'loja/css/style.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo__barra">
+      <a class="marca" href="{% url 'home' %}">
+        <span class="marca__selo" aria-hidden="true">DT</span>
+        <span>{{ NOME_LOJA }}</span>
+      </a>
+
+      <button class="menu-toggle" type="button" id="btn-menu" aria-expanded="false" aria-controls="nav-principal">
+        ☰ Menu
+      </button>
+
+      <nav class="menu" id="nav-principal" aria-label="Principal">
+        <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}ativo{% endif %}">Início</a>
+        <a href="{% url 'cardapio' %}" class="{% if request.resolver_match.url_name == 'cardapio' %}ativo{% endif %}">Cardápio</a>
+        <a href="{% url 'contato' %}" class="{% if request.resolver_match.url_name == 'contato' %}ativo{% endif %}">Contato</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'meus_pedidos' %}" class="{% if request.resolver_match.url_name == 'meus_pedidos' or request.resolver_match.url_name == 'pedido_detalhe' %}ativo{% endif %}">Meus pedidos</a>
+          {% if user.is_staff %}
+            <a href="{% url 'painel' %}" class="menu__painel {% if request.resolver_match.url_name == 'painel' %}ativo{% endif %}">Painel da equipe</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="acoes">
+        <a class="carrinho-link" href="{% url 'carrinho' %}" aria-label="Ver carrinho">
+          <span aria-hidden="true">🧺</span> Carrinho <span class="contador" id="contador-carrinho">{{ qtd_carrinho }}</span>
+        </a>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button type="submit" class="btn btn--leve btn--pequeno">Sair ({{ user.first_name|default:user.username }})</button>
+          </form>
+        {% else %}
+          <a class="btn btn--leve btn--pequeno" href="{% url 'login' %}">Entrar</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% block hero %}{% endblock %}
+
+  <main class="container conteudo">
+    {% if messages %}
+      <ul class="avisos" role="status">
+        {% for message in messages %}<li class="aviso aviso--{{ message.level_tag }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <div id="toast-area" class="toast-area" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="rodape">
+    <div class="container rodape__grade">
+      <div>
+        <strong>{{ NOME_LOJA }}</strong>
+        <p>Pão fresquinho, doces e salgados preparados todo dia com qualidade artesanal.</p>
+      </div>
+      <div>
+        <strong>Funcionamento</strong>
+        <p>Todos os dias, das {{ horario_funcionamento }}.</p>
+        <p class="rodape__sub">Fornadas de pão francês às 06h, 08h, 10h, 12h, 15h, 17h e 18h30.</p>
+      </div>
+      <div>
+        <strong>Retirada expressa ou entrega</strong>
+        <p>Agende o horário no site para retirar sem fila ou receba em casa (grátis acima de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}).</p>
+      </div>
+    </div>
+    <div class="container">
+      <p class="rodape__nota">© {{ ano_atual }} {{ NOME_LOJA }} — Projeto acadêmico de Construção de Backend (IESB) · Django MTV.</p>
+    </div>
+  </footer>
+  <script src="{% static 'loja/js/app.js' %}" defer></script>
+</body>
+</html>

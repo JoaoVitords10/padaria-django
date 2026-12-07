@@ -1,0 +1,14 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Criar conta — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<div class="cartao-central">
+  <h1>Criar conta</h1>
+  <form class="formulario" method="post" action="{% url 'cadastro' %}">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for campo in form %}{% include "loja/_campo.html" %}{% endfor %}
+    <button class="btn btn--destaque btn--cheio" type="submit">Criar conta</button>
+  </form>
+  <p class="ajuda">Já tem conta? <a href="{% url 'login' %}">Entre aqui</a>.</p>
+</div>
+{% endblock %}

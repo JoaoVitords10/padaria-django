@@ -1,0 +1,21 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Contato — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<h1>Fale com a padaria</h1>
+<p class="ajuda">Dúvidas, encomendas para eventos ou sugestões para a diretoria? Envie uma mensagem.</p>
+<div class="duas-colunas">
+  <form class="formulario" method="post" action="{% url 'contato' %}">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for campo in form %}{% include "loja/_campo.html" %}{% endfor %}
+    <button class="btn btn--destaque" type="submit">Enviar mensagem</button>
+  </form>
+  <aside class="resumo">
+    <h2>Funcionamento e Endereço</h2>
+    <p><strong>Horário:</strong> Todos os dias, das {{ horario_funcionamento }}.</p>
+    <p><strong>Fornadas de pão francês:</strong> 06:00, 08:00, 10:00, 12:00, 15:00, 17:00 e 18:30.</p>
+    <p><strong>Delivery:</strong> Taxa fixa de R$ {{ TAXA_ENTREGA|floatformat:2 }} (grátis a partir de R$ {{ FRETE_GRATIS_MINIMO|floatformat:2 }}).</p>
+    <p class="ajuda">Encomendas de bolos e salgados para festas: envie sua mensagem com pelo menos 2 dias de antecedência.</p>
+  </aside>
+</div>
+{% endblock %}

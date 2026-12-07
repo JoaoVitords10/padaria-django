@@ -1,0 +1,62 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Finalizar pedido — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<h1>Agendar pedido</h1>
+<p class="ajuda">Escolha se prefere retirar no balcão expresso sem fila ou receber em casa.</p>
+
+<div class="duas-colunas">
+  <form class="formulario" id="form-checkout" method="post" action="{% url 'checkout' %}"
+        data-taxa="{{ taxa_js }}" data-subtotal="{{ subtotal_js }}"
+        data-api-horarios="{% url 'api_horarios' %}">{% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <fieldset class="opcoes">
+      <legend>{{ form.tipo.label }}</legend>
+      {% for radio in form.tipo %}
+        <label class="opcao" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="linha-campos">
+      {% include "loja/_campo.html" with campo=form.data %}
+      <div class="campo{% if form.horario.errors %} campo--erro{% endif %}">
+        {{ form.horario.label_tag }}
+        {{ form.horario }}
+        <small class="ajuda" id="aviso-vagas">Horários indisponíveis ou lotados aparecem desativados para evitar filas.</small>
+        {{ form.horario.errors }}
+      </div>
+    </div>
+
+    {% include "loja/_campo.html" with campo=form.telefone %}
+    <div id="campo-endereco">{% include "loja/_campo.html" with campo=form.endereco %}</div>
+
+    <fieldset class="opcoes opcoes--linha">
+      <legend>{{ form.pagamento.label }}</legend>
+      {% for radio in form.pagamento %}
+        <label class="opcao" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    <div id="campo-troco" hidden>{% include "loja/_campo.html" with campo=form.troco_para %}</div>
+
+    {% include "loja/_campo.html" with campo=form.observacoes %}
+    <button class="btn btn--destaque btn--cheio" type="submit">Confirmar pedido</button>
+  </form>
+
+  <aside class="resumo">
+    <h2>Seu pedido</h2>
+    <ul class="resumo__itens">
+      {% for linha in linhas %}
+        <li><span>{{ linha.quantidade }}× {{ linha.produto.nome }}</span><span>R$ {{ linha.subtotal|floatformat:2 }}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="resumo__linha"><span>Subtotal</span><span>R$ {{ subtotal|floatformat:2 }}</span></p>
+    <p class="resumo__linha" id="linha-taxa" hidden>
+      <span>Taxa de entrega</span>
+      <span>{% if frete_gratis %}<strong>Grátis</strong>{% else %}R$ {{ taxa_entrega|floatformat:2 }}{% endif %}</span>
+    </p>
+    <p class="resumo__linha resumo__total"><span>Total</span><strong id="total-final">R$ {{ subtotal|floatformat:2 }}</strong></p>
+  </aside>
+</div>
+{% endblock %}

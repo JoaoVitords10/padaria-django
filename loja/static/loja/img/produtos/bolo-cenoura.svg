@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf1e2"/>
+      <stop offset="100%" stop-color="#f4d8b8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f4d8b8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#3a2310" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <circle cx="200" cy="135" r="115" fill="url(#glow)"/>
+  <circle cx="345" cy="40" r="24" fill="#4b2816" opacity="0.12"/>
+  <circle cx="48" cy="240" r="32" fill="#4b2816" opacity="0.1"/>
+  
+      <g filter="url(#sh)">
+        <ellipse cx="200" cy="206" rx="115" ry="20" fill="#e5edf7"/>
+        <ellipse cx="200" cy="202" rx="108" ry="16" fill="#ffffff"/>
+        <polygon points="122,130 278,108 278,186 122,196" fill="#e97e24"/>
+        <polygon points="122,130 278,108 228,84 122,130" fill="#4b2816"/>
+        <path d="M122 130 Q145 148 164 134 Q182 162 204 132 Q226 154 246 126 Q264 146 278 122 L278 108 L122 130 Z" fill="#4b2816"/>
+        <circle cx="190" cy="112" r="5" fill="#703e24"/>
+      </g>
+    
+</svg>

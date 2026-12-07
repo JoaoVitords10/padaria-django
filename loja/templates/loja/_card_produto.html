@@ -1,0 +1,30 @@
+<article class="card{% if produto.esgotado %} card--esgotado{% endif %}">
+  <a class="card__imagem" href="{% url 'produto_detalhe' produto.pk %}">
+    {% if produto.url_imagem %}
+      <img src="{{ produto.url_imagem }}" alt="{{ produto.nome }}" loading="lazy">
+    {% else %}
+      <span class="card__emoji" aria-hidden="true">{{ produto.emoji }}</span>
+    {% endif %}
+    <span class="card__categoria">{{ produto.categoria.nome }}</span>
+    {% if produto.esgotado %}
+      <span class="card__badge card__badge--esgotado">Esgotado hoje</span>
+    {% elif produto.estoque <= 5 %}
+      <span class="card__badge card__badge--baixo">Últimas {{ produto.estoque }} un.</span>
+    {% endif %}
+  </a>
+  <div class="card__corpo">
+    <h3><a href="{% url 'produto_detalhe' produto.pk %}">{{ produto.nome }}</a></h3>
+    <p class="card__descricao">{{ produto.descricao }}</p>
+    <div class="card__rodape">
+      <p class="preco">R$ {{ produto.preco|floatformat:2 }} <small>/ {{ produto.get_unidade_display }}</small></p>
+      {% if produto.esgotado %}
+        <span class="btn btn--leve btn--pequeno btn--desativado">Indisponível</span>
+      {% else %}
+        <form method="post" action="{% url 'carrinho_adicionar' produto.pk %}" data-add-carrinho>{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn--pequeno" type="submit">+ Adicionar</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

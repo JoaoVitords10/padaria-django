@@ -1,0 +1,50 @@
+{% extends "loja/base.html" %}
+{% block titulo %}{{ produto.nome }} — {{ NOME_LOJA }}{% endblock %}
+
+{% block conteudo %}
+<p class="migalhas">
+  <a href="{% url 'cardapio' %}">Cardápio</a> /
+  <a href="{% url 'cardapio' %}?categoria={{ produto.categoria.slug }}">{{ produto.categoria.nome }}</a> /
+  {{ produto.nome }}
+</p>
+
+<article class="produto">
+  <div class="produto__visual">
+    {% if produto.url_imagem %}
+      <img src="{{ produto.url_imagem }}" alt="{{ produto.nome }}">
+    {% else %}
+      <span class="card__emoji card__emoji--grande" aria-hidden="true">{{ produto.emoji }}</span>
+    {% endif %}
+  </div>
+  <div class="produto__info">
+    <span class="selo">{{ produto.categoria.nome }}</span>
+    <h1>{{ produto.nome }}</h1>
+    <p class="produto__descricao">{{ produto.descricao }}</p>
+
+    <div class="produto__meta">
+      <p class="preco preco--grande">R$ {{ produto.preco|floatformat:2 }} <small>/ {{ produto.get_unidade_display }}</small></p>
+      {% if produto.esgotado %}
+        <span class="selo selo--cancelado">Esgotado hoje</span>
+      {% else %}
+        <span class="selo selo--pronto">{{ produto.estoque }} disponíveis hoje</span>
+      {% endif %}
+    </div>
+
+    {% if not produto.esgotado %}
+      <form class="produto__compra" method="post" action="{% url 'carrinho_adicionar' produto.pk %}">{% csrf_token %}
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" name="quantidade" min="1" max="{{ produto.estoque|default:20 }}" value="1">
+        <input type="hidden" name="next" value="{% url 'carrinho' %}">
+        <button class="btn btn--destaque" type="submit">Adicionar ao carrinho</button>
+      </form>
+    {% else %}
+      <p class="aviso aviso--warning">Este item esgotou nesta fornada. Volte em breve ou confira outras opções no cardápio.</p>
+    {% endif %}
+  </div>
+</article>
+
+{% if relacionados %}
+  <h2 class="secao">Combina com</h2>
+  <div class="grade">{% for produto in relacionados %}{% include "loja/_card_produto.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}
